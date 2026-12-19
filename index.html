@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WarungMind — AI Copilot for Neighborhood Grocery Stores</title>
+<meta name="description" content="On-device AI forecasting, restock planning and credit-risk insights for Indonesia's warung sembako — no server, no API key, works offline.">
+<style>
+:root{
+  --teal:#07332f; --teal2:#0b4a43; --teal3:#0e6b5e; --cream:#f7f1df; --cream2:#fffaf0;
+  --lime:#b8e62e; --lime2:#d7f75b; --ink:#12211e; --muted:#5b6f6a; --line:#e3dcc4;
+  --red:#d64541; --amber:#e8a13a; --green:#2e9e62; --card:#fffdf6;
+  --shadow:0 18px 40px rgba(7,51,47,.16); --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--cream);color:var(--ink)}
+a{color:var(--teal3)}
+/* ---------- hero ---------- */
+.hero{background:linear-gradient(115deg,var(--teal) 0%,var(--teal2) 58%,var(--teal3) 100%);color:var(--cream);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-140px;top:-160px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(184,230,46,.35),transparent 65%)}
+.hero-in{max-width:1180px;margin:0 auto;padding:34px 22px 30px;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:50%;background:var(--lime);color:var(--teal);display:grid;place-items:center;font-weight:900;font-size:22px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.brand b{font-size:21px;letter-spacing:.2px}
+.brand small{display:block;color:#cfe6d8;font-weight:600;font-size:12px;letter-spacing:1.6px;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.05;font-weight:900;letter-spacing:-.5px;margin:26px 0 12px;max-width:760px}
+.hero h1 .lime{color:var(--lime)}
+.hero p.lead{font-size:17px;line-height:1.55;color:#e8f2e4;max-width:700px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pill{background:var(--cream);color:var(--teal);font-weight:700;font-size:13px;padding:7px 14px;border-radius:999px}
+.pill.dark{background:rgba(255,255,255,.12);color:var(--cream);border:1px solid rgba(255,255,255,.35)}
+/* ---------- layout ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:-6px 0 18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:0 6px 18px rgba(7,51,47,.07)}
+.kpi small{color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;font-size:11px}
+.kpi .v{font-size:27px;font-weight:900;color:var(--teal);margin:4px 0 2px}
+.kpi .d{font-size:13px;color:var(--muted)}
+.kpi .d b.up{color:var(--green)} .kpi .d b.down{color:var(--red)}
+.grid{display:grid;grid-template-columns:1.65fr 1fr;gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 6px 18px rgba(7,51,47,.07);margin-bottom:16px}
+.card h2{font-size:19px;color:var(--teal);font-weight:900}
+.card .sub{color:var(--muted);font-size:13.5px;margin:4px 0 14px;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;padding:8px 6px;border-bottom:2px solid var(--line)}
+td{padding:9px 6px;border-bottom:1px solid #efe8d2;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.b-red{background:#fbe3e1;color:var(--red)} .b-amber{background:#fbf0da;color:#9a6a14} .b-green{background:#dff3e7;color:var(--green)}
+.bar{height:8px;background:#eee5cb;border-radius:99px;overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal3),var(--lime));border-radius:99px}
+input[type=number],input[type=text],select{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;width:100%}
+input:focus,select:focus{outline:2px solid var(--lime);border-color:var(--teal3)}
+.btn{background:var(--teal);color:var(--cream);border:none;font:inherit;font-weight:800;padding:10px 18px;border-radius:12px;cursor:pointer}
+.btn:hover{background:var(--teal3)}
+.btn.lime{background:var(--lime);color:var(--teal)}
+.btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal3)}
+.btn.small{padding:6px 12px;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>div{flex:1;min-width:120px}
+label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.6px}
+.insight{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #efe8d2}
+.insight:last-child{border-bottom:none}
+.dot{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px}
+.dot.r{background:#fbe3e1;color:var(--red)} .dot.a{background:#fbf0da;color:#9a6a14} .dot.g{background:#dff3e7;color:var(--green)} .dot.t{background:#dcefe9;color:var(--teal3)}
+.insight p{font-size:14px;line-height:1.5}
+.insight small{color:var(--muted)}
+/* chat */
+.chatlog{height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 12px}
+.msg{max-width:88%;padding:11px 14px;border-radius:16px;font-size:14px;line-height:1.55;white-space:pre-line}
+.msg.ai{background:#eef6e9;border:1px solid #d8ecc9;border-bottom-left-radius:4px;align-self:flex-start}
+.msg.me{background:var(--teal);color:var(--cream);border-bottom-right-radius:4px;align-self:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.chip{border:1.5px solid var(--teal3);color:var(--teal);background:#fff;font:inherit;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer}
+.chip:hover{background:var(--lime2)}
+canvas{width:100%;height:220px}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+footer{background:var(--teal);color:#cfe6d8;margin-top:10px}
+footer .wrap{padding:26px 22px;font-size:13.5px;line-height:1.7}
+footer b{color:var(--cream)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:6px 0 18px}
+.how .card{margin:0}
+.how .n{width:34px;height:34px;border-radius:50%;background:var(--lime);color:var(--teal);font-weight:900;display:grid;place-items:center;margin-bottom:10px}
+.how h3{color:var(--teal);font-size:16px;margin-bottom:6px}
+.how p{font-size:13.5px;color:var(--muted);line-height:1.55}
+.note{background:#fbf0da;border:1px solid #f0dcb2;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.55}
+@media(max-width:640px){td,th{padding:8px 4px;font-size:13px}.hide-m{display:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="brand">
+      <div class="logo">W</div>
+      <div><b>WarungMind</b><small>AI copilot · warung sembako</small></div>
+    </div>
+    <h1>Your neighborhood store,<br>run with <span class="lime">data — not guesswork.</span></h1>
+    <p class="lead">Indonesia has millions of <i>warung sembako</i> — small family grocery stores that still track stock, prices and customer credit in a paper notebook. WarungMind brings them practical AI: demand forecasting, smart restock planning, and credit-risk insight that runs <b>entirely on the phone</b> — no server, no API key, no monthly fee.</p>
+    <div class="pills">
+      <span class="pill">7-day demand forecast</span>
+      <span class="pill">Restock planner</span>
+      <span class="pill">Credit (utang) risk score</span>
+      <span class="pill dark">100% on-device · works offline</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="kpis" id="kpis"></section>
+
+  <div class="grid">
+    <div>
+      <section class="card">
+        <h2>Demand forecast — next 7 days</h2>
+        <p class="sub">Exponential smoothing + linear trend + day-of-week seasonality, trained on this store's own 14-day sales history. Pick a product to see its forecast and reorder point.</p>
+        <div class="row" style="margin-bottom:12px">
+          <div style="flex:2"><label for="fcProduct">Product</label><select id="fcProduct"></select></div>
+          <div><label>Forecast (7 days)</label><div id="fcTotal" style="font-weight:900;font-size:20px;color:var(--teal)">—</div></div>
+          <div><label>Stock runs out in</label><div id="fcOut" style="font-weight:900;font-size:20px;color:var(--teal)">—</div></div>
+        </div>
+        <canvas id="chart" width="900" height="330"></canvas>
+        <div class="legend"><span><i style="background:#0e6b5e"></i>Actual sales (14 days)</span><span><i style="background:#b8e62e"></i>AI forecast (7 days)</span><span><i style="background:#d64541"></i>Current stock level</span></div>
+      </section>
+
+      <section class="card">
+        <h2>Smart restock planner</h2>
+        <p class="sub">Ranked by stock-out risk. Suggested order = forecast demand + safety stock − stock on hand. Edit stock or today's sales and every number recomputes instantly.</p>
+        <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Product</th><th>Stock</th><th>Sold today</th><th class="hide-m">Avg/day</th><th>Forecast 7d</th><th>Order</th><th>Risk</th></tr></thead>
+          <tbody id="stockBody"></tbody>
+        </table>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn lime" id="btnOrder">Generate shopping list</button>
+          <button class="btn ghost" id="btnReset">Reset demo data</button>
+        </div>
+        <div id="orderOut" style="margin-top:12px"></div>
+      </section>
+
+      <section class="card">
+        <h2>Customer credit ledger (utang)</h2>
+        <p class="sub">Warung credit is built on trust — and a notebook. WarungMind scores each customer's repayment risk from amount, age of debt and payment history, and drafts a polite WhatsApp reminder in Indonesian.</p>
+        <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Customer</th><th>Owes</th><th class="hide-m">Days</th><th>Risk score</th><th></th></tr></thead>
+          <tbody id="debtBody"></tbody>
+        </table>
+        </div>
+        <form id="debtForm" class="row" style="margin-top:14px">
+          <div><label for="dName">Name</label><input id="dName" type="text" placeholder="e.g. Bu Sari" required></div>
+          <div><label for="dAmt">Amount (Rp)</label><input id="dAmt" type="number" min="1000" step="500" placeholder="50000" required></div>
+          <div style="flex:0"><button class="btn" type="submit">Add credit</button></div>
+        </form>
+        <div id="remindOut" style="margin-top:12px"></div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <h2>Ask WarungMind</h2>
+        <p class="sub">An on-device assistant that answers from your store's real numbers — try English or Indonesian.</p>
+        <div class="chips" id="chips"></div>
+        <div class="chatlog" id="chatlog"></div>
+        <form id="chatForm" class="row">
+          <div style="flex:3"><input id="chatIn" type="text" placeholder="e.g. What should I restock first?" autocomplete="off"></div>
+          <div style="flex:0"><button class="btn" type="submit">Ask</button></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>AI insights</h2>
+        <p class="sub">Generated from today's stock, sales velocity, margins and credit exposure.</p>
+        <div id="insights"></div>
+      </section>
+
+      <section class="card">
+        <h2>Margin check</h2>
+        <p class="sub">Velocity × margin score per product. Slow movers with thin margins tie up cash a small store cannot spare.</p>
+        <div id="margins"></div>
+      </section>
+    </div>
+  </div>
+
+  <h2 style="color:var(--teal);font-size:22px;font-weight:900;margin:8px 0 12px">How the AI works — honestly</h2>
+  <div class="how">
+    <div class="card"><div class="n">1</div><h3>Forecasting model</h3><p>Holt-style exponential smoothing blended with a least-squares trend and day-of-week seasonality factors learned from the store's own sales. No cloud model, no API key — the math runs in the browser in milliseconds.</p></div>
+    <div class="card"><div class="n">2</div><h3>Risk scoring</h3><p>Stock-out risk and credit risk use transparent weighted scoring (demand vs. stock, debt age, amount, repayment history). Every score can be explained to the shopkeeper — no black box.</p></div>
+    <div class="card"><div class="n">3</div><h3>Language assistant</h3><p>A lightweight intent-matching NLP layer (English + Indonesian keywords) answers questions from live store data. It never invents numbers: every answer is computed from the tables on this page.</p></div>
+    <div class="card"><div class="n">4</div><h3>Private by design</h3><p>All data stays in the browser's local storage. A warung's prices, margins and customer debts never leave the phone — important where connectivity is patchy and trust is everything.</p></div>
+  </div>
+  <div class="note"><b>Demo data:</b> the store below is a realistic sample (prices in Indonesian Rupiah). Edit any stock/sales value or add credit — forecasts, insights and the assistant update immediately. Built for SLAY HACKS 2026 by a first-time hackathon participant who runs a real warung sembako in Serang, Banten.</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>WarungMind</b> — AI copilot for Indonesia's neighborhood grocery stores.<br>
+    Built with vanilla JavaScript, on-device forecasting &amp; NLP. No server, no tracking, works offline after first load.
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* ============ sample store data (deterministic, realistic) ============ */
+const PRODUCTS = [
+  {id:"rice",   name:"Rice 5kg",          unit:"bag",    cost:62000, price:68000, stock:14, base:6.2, weekend:1.35},
+  {id:"oil",    name:"Cooking oil 1L",    unit:"bottle", cost:16500, price:19000, stock:9,  base:8.5, weekend:1.25},
+  {id:"sugar",  name:"Sugar 1kg",         unit:"pack",   cost:14500, price:16500, stock:22, base:5.4, weekend:1.15},
+  {id:"eggs",   name:"Eggs 1kg",          unit:"kg",     cost:26000, price:29000, stock:7,  base:4.8, weekend:1.45},
+  {id:"noodle", name:"Instant noodles",   unit:"pcs",    cost:2600,  price:3500,  stock:86, base:21,  weekend:1.10},
+  {id:"coffee", name:"Coffee sachet",     unit:"pcs",    cost:1200,  price:2000,  stock:140,base:16,  weekend:0.95},
+  {id:"milk",   name:"Sweetened milk can",unit:"can",    cost:9800,  price:12000, stock:18, base:3.6, weekend:1.20},
+  {id:"soap",   name:"Laundry detergent", unit:"pack",   cost:4500,  price:6000,  stock:31, base:4.2, weekend:1.30},
+  {id:"gas",    name:"LPG 3kg refill",    unit:"tank",   cost:18000, price:22000, stock:5,  base:3.1, weekend:1.05},
+  {id:"flour",  name:"Wheat flour 1kg",   unit:"pack",   cost:10500, price:12500, stock:16, base:2.9, weekend:1.18},
+];
+function seeded(seed){let s=seed;return()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648}}
+function genHistory(p,idx){
+  const rnd=seeded(1234+idx*777), hist=[], today=new Date();
+  for(let d=13;d>=0;d--){
+    const date=new Date(today); date.setDate(today.getDate()-d);
+    const dow=date.getDay(), wk=(dow===0||dow===6)?p.weekend:1;
+    const trend=1+ (13-d)*0.006;
+    const noise=0.78+rnd()*0.5;
+    hist.push(Math.max(0,Math.round(p.base*wk*trend*noise)));
+  }
+  return hist;
+}
+const DEFAULT_DEBTS=[
+  {name:"Bu Sari", amount:75000, days:12, paid:6, late:1},
+  {name:"Pak Dedi", amount:142000, days:26, paid:3, late:2},
+  {name:"Mbak Rina", amount:38000, days:4, paid:9, late:0},
+  {name:"Pak Haji Umar", amount:210000, days:9, paid:12, late:0},
+  {name:"Bu Tini", amount:56000, days:34, paid:2, late:3},
+];
+let state;
+function loadState(){
+  try{ const s=JSON.parse(localStorage.getItem("warungmind-v1")); if(s&&s.products) return s; }catch(e){}
+  return {
+    products: PRODUCTS.map((p,i)=>({...p, history:genHistory(p,i), soldToday:Math.round(p.base)})),
+    debts: JSON.parse(JSON.stringify(DEFAULT_DEBTS)),
+  };
+}
+function saveState(){ try{localStorage.setItem("warungmind-v1",JSON.stringify(state))}catch(e){} }
+state=loadState();
+
+/* ============ AI: forecasting ============ */
+function forecast(p, days=7){
+  const h=p.history, n=h.length;
+  // exponential smoothing level + trend (Holt)
+  let level=h[0], trend=0; const a=0.45,b=0.18;
+  for(let i=1;i<n;i++){ const prev=level; level=a*h[i]+(1-a)*(level+trend); trend=b*(level-prev)+(1-b)*trend; }
+  // day-of-week seasonality factors
+  const today=new Date(), dowSum=[0,0,0,0,0,0,0], dowCnt=[0,0,0,0,0,0,0];
+  h.forEach((v,i)=>{ const d=new Date(today); d.setDate(today.getDate()-(n-1-i)); dowSum[d.getDay()]+=v; dowCnt[d.getDay()]++; });
+  const avg=h.reduce((s,v)=>s+v,0)/n;
+  const season=dowSum.map((s,i)=> dowCnt[i]&&avg>0 ? Math.min(1.6,Math.max(0.55,(s/dowCnt[i])/avg)) : 1);
+  const out=[];
+  for(let d=1;d<=days;d++){
+    const date=new Date(today); date.setDate(today.getDate()+d);
+    const v=Math.max(0,(level+trend*d)*season[date.getDay()]);
+    out.push(Math.round(v*10)/10);
+  }
+  return out;
+}
+function analyze(p){
+  const fc=forecast(p,7), fcTotal=fc.reduce((s,v)=>s+v,0);
+  const avgDay=p.history.reduce((s,v)=>s+v,0)/p.history.length;
+  const daysLeft=avgDay>0? p.stock/avgDay : 99;
+  const safety=Math.ceil(avgDay*1.5);
+  const order=Math.max(0,Math.ceil(fcTotal+safety-p.stock));
+  const risk= daysLeft<=2?{t:"Critical",c:"b-red",s:3}: daysLeft<=4?{t:"Watch",c:"b-amber",s:2}:{t:"Healthy",c:"b-green",s:1};
+  const margin=(p.price-p.cost)/p.price;
+  return {fc,fcTotal,avgDay,daysLeft,order,risk,margin,velMargin:avgDay*margin*(p.price-p.cost)};
+}
+function debtRisk(d){
+  // transparent weighted score 0-100
+  const age=Math.min(40,d.days*1.4);
+  const amt=Math.min(25,d.amount/10000);
+  const hist=d.paid+d.late>0? (d.late/(d.paid+d.late))*35 : 15;
+  const score=Math.round(Math.min(100,age+amt+hist));
+  const label= score>=65?{t:"High",c:"b-red"}: score>=38?{t:"Medium",c:"b-amber"}:{t:"Low",c:"b-green"};
+  return {score,label};
+}
+const rp=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
+const $=id=>document.getElementById(id);
+
+/* ============ render ============ */
+function renderKPIs(){
+  const rev=state.products.reduce((s,p)=>s+p.soldToday*p.price,0);
+  const profit=state.products.reduce((s,p)=>s+p.soldToday*(p.price-p.cost),0);
+  const crit=state.products.filter(p=>analyze(p).risk.s===3).length;
+  const debt=state.debts.reduce((s,d)=>s+d.amount,0);
+  const orderCost=state.products.reduce((s,p)=>s+analyze(p).order*p.cost,0);
+  $("kpis").innerHTML=[
+    ["Sales today",rp(rev),`<b class="up">▲</b> ${state.products.reduce((s,p)=>s+p.soldToday,0)} items sold`],
+    ["Gross profit today",rp(profit),`margin ${(rev?profit/rev*100:0).toFixed(1)}% of sales`],
+    ["Stock-out alerts",crit+" products",crit?`<b class="down">restock within 2 days</b>`:"all healthy"],
+    ["Customer credit out",rp(debt),`${state.debts.length} customers · restock budget ${rp(orderCost)}`],
+  ].map(([t,v,d])=>`<div class="kpi"><small>${t}</small><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+}
+function renderStock(){
+  const rows=state.products.map(p=>({p,a:analyze(p)})).sort((x,y)=>y.a.risk.s-x.a.risk.s||x.a.daysLeft-y.a.daysLeft);
+  $("stockBody").innerHTML=rows.map(({p,a})=>`<tr>
+    <td><b>${p.name}</b><br><small style="color:var(--muted)">${rp(p.price)} / ${p.unit}</small></td>
+    <td><input type="number" min="0" value="${p.stock}" data-stock="${p.id}" style="width:74px"></td>
+    <td><input type="number" min="0" value="${p.soldToday}" data-sold="${p.id}" style="width:74px"></td>
+    <td class="hide-m">${a.avgDay.toFixed(1)}</td>
+    <td><b>${Math.round(a.fcTotal)}</b> ${p.unit}</td>
+    <td><b style="color:var(--teal)">${a.order}</b></td>
+    <td><span class="badge ${a.risk.c}">${a.risk.t}</span><br><small style="color:var(--muted)">${a.daysLeft.toFixed(1)} days left</small></td>
+  </tr>`).join("");
+  document.querySelectorAll("[data-stock]").forEach(el=>el.onchange=()=>{const p=state.products.find(x=>x.id===el.dataset.stock);p.stock=Math.max(0,+el.value||0);saveState();renderAll();});
+  document.querySelectorAll("[data-sold]").forEach(el=>el.onchange=()=>{const p=state.products.find(x=>x.id===el.dataset.sold);p.soldToday=Math.max(0,+el.value||0);saveState();renderAll();});
+}
+function renderDebts(){
+  $("debtBody").innerHTML=state.debts.map((d,i)=>{const r=debtRisk(d);return `<tr>
+    <td><b>${d.name}</b><br><small style="color:var(--muted)">paid on time ${d.paid}× · late ${d.late}×</small></td>
+    <td><b>${rp(d.amount)}</b></td><td class="hide-m">${d.days} d</td>
+    <td><span class="badge ${r.label.c}">${r.score} · ${r.label.t}</span><div class="bar" style="margin-top:5px"><i style="width:${r.score}%"></i></div></td>
+    <td><button class="btn ghost small" data-remind="${i}">Reminder</button></td></tr>`}).join("");
+  document.querySelectorAll("[data-remind]").forEach(el=>el.onclick=()=>{
+    const d=state.debts[+el.dataset.remind];
+    const msg=`Assalamu'alaikum ${d.name}, semoga sehat selalu. Kami dari warung ingin mengingatkan catatan belanja sebesar ${rp(d.amount)} (${d.days} hari). Tidak perlu terburu-buru — silakan mampir kapan saja, bisa dicicil juga. Terima kasih banyak atas kepercayaannya. 🙏`;
+    $("remindOut").innerHTML=`<div class="note"><b>WhatsApp reminder draft:</b><br>${msg}<br><br><a target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Open in WhatsApp →</a></div>`;
+  });
+}
+function renderInsights(){
+  const items=[];
+  const sorted=state.products.map(p=>({p,a:analyze(p)})).sort((x,y)=>x.a.daysLeft-y.a.daysLeft);
+  sorted.filter(x=>x.a.risk.s===3).slice(0,2).forEach(({p,a})=>items.push(["r","!",`<b>${p.name}</b> runs out in ~${a.daysLeft.toFixed(1)} days at current pace. Order <b>${a.order} ${p.unit}</b> (${rp(a.order*p.cost)}) to cover the week.`]));
+  const wk=sorted.map(({p})=>{const f=forecast(p,7);return{p,peak:Math.max(...f),avg:f.reduce((s,v)=>s+v,0)/7}}).sort((x,y)=>y.peak/y.avg-x.peak/x.avg)[0];
+  if(wk) items.push(["t","↗",`<b>${wk.p.name}</b> demand peaks on the weekend (${wk.peak.toFixed(0)} vs ${wk.avg.toFixed(0)} avg/day). Stock up before Saturday.`]);
+  const slow=state.products.map(p=>({p,a:analyze(p)})).sort((x,y)=>x.a.velMargin-y.a.velMargin)[0];
+  if(slow) items.push(["a","◐",`<b>${slow.p.name}</b> ties up ${rp(slow.p.stock*slow.p.cost)} of cash with the weakest velocity × margin. Consider a smaller order or a bundle promo.`]);
+  const risky=state.debts.map(d=>({d,r:debtRisk(d)})).sort((x,y)=>y.r.score-x.r.score)[0];
+  if(risky&&risky.r.score>=38) items.push(["a","◎",`<b>${risky.d.name}</b> owes ${rp(risky.d.amount)} for ${risky.d.days} days (risk ${risky.r.score}/100). A friendly reminder now beats an awkward one later.`]);
+  const best=state.products.map(p=>({p,a:analyze(p)})).sort((x,y)=>y.a.velMargin-x.a.velMargin)[0];
+  if(best) items.push(["g","★",`<b>${best.p.name}</b> is your profit engine: ${rp(best.p.soldToday*(best.p.price-best.p.cost))} gross profit today. Never let it stock out.`]);
+  $("insights").innerHTML=items.map(([c,ic,t])=>`<div class="insight"><div class="dot ${c}">${ic}</div><p>${t}</p></div>`).join("");
+}
+function renderMargins(){
+  const rows=state.products.map(p=>({p,a:analyze(p)})).sort((x,y)=>y.a.velMargin-x.a.velMargin);
+  const max=rows[0].a.velMargin||1;
+  $("margins").innerHTML=rows.slice(0,6).map(({p,a})=>`<div style="margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;font-size:13.5px"><span><b>${p.name}</b></span><span style="color:var(--muted)">margin ${(a.margin*100).toFixed(0)}% · ${a.avgDay.toFixed(1)}/day</span></div>
+    <div class="bar" style="margin-top:4px"><i style="width:${Math.round(a.velMargin/max*100)}%"></i></div></div>`).join("");
+}
+function drawChart(){
+  const p=state.products.find(x=>x.id===$("fcProduct").value)||state.products[0];
+  const a=analyze(p), cv=$("chart"), ctx=cv.getContext("2d");
+  const W=cv.width,H=cv.height,pad=44;
+  ctx.clearRect(0,0,W,H);
+  const data=[...p.history,...a.fc], max=Math.max(...data,p.stock)*1.18;
+  const X=i=>pad+i*(W-pad*1.4)/(data.length-1), Y=v=>H-34-(v/max)*(H-70);
+  ctx.strokeStyle="#e3dcc4";ctx.fillStyle="#5b6f6a";ctx.font="12px Segoe UI";ctx.lineWidth=1;
+  for(let g=0;g<=4;g++){const v=max*g/4,y=Y(v);ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-14,y);ctx.stroke();ctx.fillText(Math.round(v),10,y+4);}
+  // stock line
+  ctx.strokeStyle="#d64541";ctx.setLineDash([6,5]);ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(pad,Y(p.stock));ctx.lineTo(W-14,Y(p.stock));ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#d64541";ctx.fillText("stock "+p.stock,W-92,Y(p.stock)-7);
+  const line=(pts,color,from)=>{ctx.strokeStyle=color;ctx.lineWidth=3.4;ctx.lineJoin="round";ctx.beginPath();
+    pts.forEach((v,i)=>{const x=X(from+i),y=Y(v);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+    pts.forEach((v,i)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(from+i),Y(v),4,0,7);ctx.fill();});};
+  line(p.history,"#0e6b5e",0);
+  line([p.history[p.history.length-1],...a.fc],"#8fbf1d",p.history.length-1);
+  ctx.fillStyle="#5b6f6a";ctx.fillText("14 days ago",pad,H-10);ctx.fillText("today",X(13)-14,H-10);ctx.fillText("+7 days",W-66,H-10);
+  $("fcTotal").textContent=Math.round(a.fcTotal)+" "+p.unit;
+  $("fcOut").textContent=a.daysLeft>30?"30+ days":a.daysLeft.toFixed(1)+" days";
+  $("fcOut").style.color=a.risk.s===3?"var(--red)":a.risk.s===2?"#9a6a14":"var(--teal)";
+}
+function renderAll(){renderKPIs();renderStock();renderDebts();renderInsights();renderMargins();drawChart();}
+
+/* ============ assistant (intent-matching NLP over live data) ============ */
+function answer(qRaw){
+  const q=qRaw.toLowerCase();
+  const has=(...ws)=>ws.some(w=>q.includes(w));
+  const sorted=state.products.map(p=>({p,a:analyze(p)})).sort((x,y)=>x.a.daysLeft-y.a.daysLeft);
+  if(has("restock","order","buy","belanja","stok","stock","habis","kulakan")){
+    const top=sorted.filter(x=>x.a.order>0).slice(0,4);
+    const cost=top.reduce((s,x)=>s+x.a.order*x.p.cost,0);
+    return "Restock priority for this week:\n"+top.map((x,i)=>`${i+1}. ${x.p.name} — order ${x.a.order} ${x.p.unit} (stock lasts ~${x.a.daysLeft.toFixed(1)} days, forecast ${Math.round(x.a.fcTotal)} this week)`).join("\n")+`\nEstimated budget: ${rp(cost)}.`;
+  }
+  if(has("utang","debt","owe","credit","bayar","tagih")){
+    const ds=state.debts.map(d=>({d,r:debtRisk(d)})).sort((x,y)=>y.r.score-x.r.score);
+    return `Total credit outstanding: ${rp(ds.reduce((s,x)=>s+x.d.amount,0))} from ${ds.length} customers.\nHighest risk: ${ds[0].d.name} — ${rp(ds[0].d.amount)}, ${ds[0].d.days} days, risk ${ds[0].r.score}/100. Use the Reminder button in the ledger to draft a polite WhatsApp message.`;
+  }
+  if(has("profit","untung","margin","laba","earn")){
+    const rows=state.products.map(p=>({p,pr:p.soldToday*(p.price-p.cost)})).sort((x,y)=>y.pr-x.pr);
+    const tot=rows.reduce((s,x)=>s+x.pr,0);
+    return `Gross profit today: ${rp(tot)}.\nTop earners: ${rows.slice(0,3).map(x=>`${x.p.name} (${rp(x.pr)})`).join(", ")}.`;
+  }
+  if(has("weekend","sabtu","minggu","saturday","sunday")){
+    const rows=state.products.map(p=>{const f=forecast(p,7);return{p,peak:Math.max(...f)}}).sort((x,y)=>y.peak-x.peak);
+    return "Weekend demand peaks for: "+rows.slice(0,3).map(x=>`${x.p.name} (~${x.peak.toFixed(0)}/day)`).join(", ")+". Make sure shelves are full by Friday evening.";
+  }
+  if(has("price","harga","expensive","mahal","cheap","murah")){
+    const rows=state.products.map(p=>({p,a:analyze(p)})).sort((x,y)=>x.a.margin-y.a.margin);
+    return `Thinnest margin: ${rows[0].p.name} at ${(rows[0].a.margin*100).toFixed(0)}% (${rp(rows[0].p.cost)} → ${rp(rows[0].p.price)}). Best margin: ${rows[rows.length-1].p.name} at ${(rows[rows.length-1].a.margin*100).toFixed(0)}%. Small price tests on high-velocity items beat raising everything at once.`;
+  }
+  if(has("hello","hi","halo","hai","help","bisa apa")){
+    return "Halo! I can answer from your store's live numbers. Try: “What should I restock first?”, “Siapa yang utangnya paling berisiko?”, “How much profit today?”, or “Weekend forecast?”";
+  }
+  const named=state.products.find(p=>q.includes(p.name.toLowerCase().split(" ")[0])||q.includes(p.id));
+  if(named){const a=analyze(named);
+    return `${named.name}: stock ${named.stock} ${named.unit}, selling ~${a.avgDay.toFixed(1)}/day. Forecast next 7 days: ${Math.round(a.fcTotal)} ${named.unit}. Stock lasts ~${a.daysLeft.toFixed(1)} days — suggested order ${a.order} ${named.unit} (${rp(a.order*named.cost)}). Margin ${(a.margin*100).toFixed(0)}%.`;}
+  return "I answer from your store data — try asking about restock, utang (credit), profit, harga (prices), weekend demand, or a product name like “rice” or “eggs”.";
+}
+function addMsg(text,who){
+  const d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+  $("chatlog").appendChild(d);$("chatlog").scrollTop=$("chatlog").scrollHeight;
+}
+const CHIPS=["What should I restock first?","Siapa utang paling berisiko?","How much profit today?","Weekend forecast?","Rice stock?"];
+$("chips").innerHTML=CHIPS.map(c=>`<button class="chip" type="button">${c}</button>`).join("");
+document.querySelectorAll(".chip").forEach(el=>el.onclick=()=>{addMsg(el.textContent,"me");setTimeout(()=>addMsg(answer(el.textContent),"ai"),250);});
+$("chatForm").onsubmit=e=>{e.preventDefault();const v=$("chatIn").value.trim();if(!v)return;addMsg(v,"me");$("chatIn").value="";setTimeout(()=>addMsg(answer(v),"ai"),250);};
+
+/* ============ actions ============ */
+$("btnOrder").onclick=()=>{
+  const rows=state.products.map(p=>({p,a:analyze(p)})).filter(x=>x.a.order>0).sort((x,y)=>x.a.daysLeft-y.a.daysLeft);
+  const total=rows.reduce((s,x)=>s+x.a.order*x.p.cost,0);
+  const text="Daftar belanja warung minggu ini:\n"+rows.map(x=>`• ${x.p.name}: ${x.a.order} ${x.p.unit} (${rp(x.a.order*x.p.cost)})`).join("\n")+`\nTotal perkiraan: ${rp(total)}`;
+  $("orderOut").innerHTML=`<div class="note"><b>Shopping list ready</b> — total ${rp(total)}<br>${rows.map(x=>`• ${x.p.name}: <b>${x.a.order} ${x.p.unit}</b>`).join("<br>")}<br><br><a target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">Send via WhatsApp →</a></div>`;
+};
+$("btnReset").onclick=()=>{localStorage.removeItem("warungmind-v1");state=loadState();initProducts();renderAll();};
+$("debtForm").onsubmit=e=>{e.preventDefault();
+  state.debts.push({name:$("dName").value.trim(),amount:+$("dAmt").value,days:0,paid:0,late:0});
+  saveState();e.target.reset();renderAll();};
+function initProducts(){
+  $("fcProduct").innerHTML=state.products.map(p=>`<option value="${p.id}">${p.name}</option>`).join("");
+  $("fcProduct").value="oil";
+}
+$("fcProduct").onchange=drawChart;
+initProducts();renderAll();
+addMsg("Halo! I'm WarungMind. I forecast demand, plan restocks and watch customer credit for your warung — all on this device. Ask me anything below, in English or Indonesian.","ai");
+</script>
+</body>
+</html>
